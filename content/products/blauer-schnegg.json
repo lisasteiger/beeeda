@@ -2,6 +2,7 @@
   "archiveImage": "/assets/Beeeda-blauer-schnegg-2.webp",
   "care": "übergangszeit bis kalte Tage",
   "cover": "/assets/Beeeda-blauer-schnegg-2.webp",
+  "customAmount": false,
   "description": "Der Schal liegt angenehm nah am Hals. Durch das Binden entstehen zwei Lagen, die schön warm halten. Gleichzeitig ist er dünn genug, um bequem unter die Jacke zu passen. Durch die Wolle kann er etwas kratziger sein. ",
   "displayOrder": 1,
   "gallery": [
@@ -20,6 +21,7 @@
   "measurements": "Höhe: 88cm | Breite: 12cm",
   "name": "Blauer Schnegg",
   "priceCents": 3990,
+  "pricingInfo": "",
   "productId": "Blauer Schnegg",
   "reduced": false,
   "size": "",

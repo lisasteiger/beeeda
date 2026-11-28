@@ -1,9 +1,11 @@
 {
   "care": "",
+  "customAmount": false,
   "displayOrder": 1,
   "makingMethod": "von Hand gestrickt",
   "materialBehavior": "",
   "name": "Herbstschal",
+  "pricingInfo": "",
   "productId": "Herbstschal",
   "reduced": false,
   "size": "",
