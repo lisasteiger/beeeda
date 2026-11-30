@@ -2,6 +2,7 @@
   "archiveImage": "/assets/Beeeda-violette-punkte-im-Schnee-01.webp",
   "care": "Übergangszeit",
   "cover": "/assets/Beeeda-violette-punkte-im-Schnee-01.webp",
+  "customAmount": false,
   "description": "Das Gesicht und der Hals werden sauber umschlossen und geschützt. Durch die eher dünn verarbeitete Wolle, ist die Mütze für Übergangszeiten geeignet. Das Merino wärmt und lässt doch Luft hindurch. ",
   "displayOrder": 1,
   "gallery": [
@@ -17,6 +18,7 @@
   "measurements": "Höhe: 22cm | Breite: 18cm",
   "name": "violette Punkte im Schnee",
   "priceCents": 3990,
+  "pricingInfo": "",
   "productId": "Violette Punkte im Schnee",
   "reduced": false,
   "size": "6-9M",

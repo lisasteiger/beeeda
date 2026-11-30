@@ -1,15 +1,17 @@
 {
-  "makingMethod": "von Hand gestrickt",
   "care": "",
   "cover": "/assets/Shirt-1.webp",
+  "customAmount": false,
   "displayOrder": 3,
+  "makingMethod": "von Hand gestrickt",
   "materialBehavior": "",
   "name": "hoodie blau",
+  "pricingInfo": "",
   "productId": "hoodie blau",
   "reduced": false,
-  "shippingClass": "large",
   "size": "24 M",
-  "status": "draft",
+  "status": "active",
   "stockDisplay": "Einzelstück",
-  "stockQuantity": 1
+  "stockQuantity": 1,
+  "shippingClass": "large"
 }

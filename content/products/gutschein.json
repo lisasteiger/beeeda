@@ -12,7 +12,7 @@
   "measurements": "",
   "name": "Gutschein",
   "priceCents": 5000,
-  "pricingInfo": "KIDS Mütze – CHF 49.90\nKIDS Stirnband – CHF 34.90\nKIDS Schal – CHF 39.90\n\nERW Mütze – CHF 59.90\nERW Stirnband – CHF 44.90\nERW Schal – CHF 59.90",
+  "pricingInfo": "KIDS Mütze – CHF 49.90\nKIDS Stirnband – CHF 34.90\nKIDS Schal – CHF 39.90\n\nCHF 49.90 ERW Stirnband\nCHF 44.90 ERW Schal (klein)\nCHF 54.90 ERW Schal (mittel)\nCHF 69.90 ERW Schal (gross)\nCHF 59.90 ERW Mütze (enganliegend)\nCHF 89.90 ERW Mütze (luftiger)\nCHF 119.90 ERW Mütze (Kapuze)",
   "productId": "Gutschein",
   "reduced": false,
   "size": "",
