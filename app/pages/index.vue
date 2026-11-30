@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { orderedProducts } from '#shared/shop'
+const preorderButtonDraft = true
 const { catalog } = useCart()
 const { data: contentProducts } = await useAsyncData('carousel-products', () => queryCollection('products').all())
 const carousel = ref<HTMLElement>()
@@ -57,6 +58,7 @@ onBeforeUnmount(() => { generation++; stopWatching?.(); dispose?.() })
 <template>
   <main ref="homeScroll" class="home-scroll" :class="{ 'reading-text': readingText }" @scroll.passive="updateProductsReturn" @scrollend.passive="settleText">
   <section id="carousel" ref="carousel" class="carousel" aria-label="Produkte" tabindex="0">
+    <a v-if="!preorderButtonDraft" class="shirts-preorder" href="/shirts"><img src="/assets/shirts/vorbestellen.svg" alt="Shirts vorbestellen" /></a>
     <div class="carousel-inner">
       <div v-for="slide in slides" :key="slide.id" class="item" :data-product-id="slide.id" :data-sold="slide.sold" :data-reduced="slide.reduced">
         <component :is="slide.href ? 'a' : 'span'" :href="slide.href" class="image-link" draggable="false"><img :src="slide.cover" :alt="slide.name + (slide.sold ? ' – verkauft' : slide.reduced ? ' – reduziert' : '')" /></component>
@@ -78,6 +80,10 @@ onBeforeUnmount(() => { generation++; stopWatching?.(); dispose?.() })
 .home-scroll > section { scroll-snap-align: start; }
 .home-texts { min-height: 100dvh; scroll-snap-stop: always; }
 .home-scroll .carousel { position: relative; touch-action: pan-y; }
+.shirts-preorder { position: absolute; top: 10dvh; right: 9vw; width: clamp(210px, 22vw, 370px); transform: rotate(18deg); z-index: 6000; display: block; }
+.shirts-preorder img { display: block; width: 100%; height: auto; }
+.shirts-preorder:focus-visible { outline: 2px solid #000; outline-offset: 6px; }
+@media (max-width: 700px) { .shirts-preorder { top: 15dvh; right: 2vw; width: 180px; } }
 .home-about { position: relative; z-index: 3; display: flex; align-items: center; background: #fff; padding: 48px 0; }
 .home-about:first-child { padding-top: 50dvh; }
 .home-about:last-child { padding-bottom: 0; }

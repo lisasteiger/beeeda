@@ -4,6 +4,7 @@ import Stripe from 'stripe'
 import { queryCollection } from '@nuxt/content/nitro'
 import { createError, getCookie, setCookie, getHeader, type H3Event } from 'h3'
 import { validateCart, shippingCents, orderedProducts, cartUnitPrice, type Product } from '#shared/shop'
+import { shirtProducts } from '#shared/shirts'
 
 export function database(event: H3Event) {
   const config = useRuntimeConfig(event)
@@ -63,7 +64,7 @@ export async function synchronizeContentInventory(event: H3Event, products: Prod
 export async function priceCart(event: H3Event, input: unknown) {
   let lines
   try { lines = validateCart(input) } catch (error) { throw createError({ statusCode: 400, message: (error as Error).message }) }
-  const products = await productList(event)
+  const products = [...await productList(event), ...shirtProducts().filter(product => lines.some(line => line.productId === product.productId))]
   await synchronizeContentInventory(event, products)
   const items = lines.map(line => {
     const product = products.find(product => product.productId === line.productId && product.status === 'active')
