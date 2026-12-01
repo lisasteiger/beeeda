@@ -1,7 +1,7 @@
 import type { Product } from './shop'
 
 // Ergänzungen und Bestellfreigabe für die Shirtkollektion.
-export const shirtOrdersEnabled = false
+export const shirtOrdersEnabled = true
 export const christmasOrderDeadline = ''
 export const shirtMotifs = [
   { id: 'fliege', name: 'Fliege', audience: 'Erwachsene', priceCents: 4500, image: '/assets/shirts/fliege.png' },
