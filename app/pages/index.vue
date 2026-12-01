@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { orderedProducts } from '#shared/shop'
-const preorderButtonDraft = false
+const preorderButtonDraft = true
 const preorderPlacement = ref<Record<string, string>>({})
 const { catalog } = useCart()
 const { data: contentProducts } = await useAsyncData('carousel-products', () => queryCollection('products').all())
