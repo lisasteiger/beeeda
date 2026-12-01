@@ -94,8 +94,8 @@ async function putInCart() {
     <p v-if="!shirtOrdersEnabled && step > 0" class="shirt-preview">Vorschau – die Shirtbestellung ist noch nicht freigeschaltet.</p>
     <h1 v-if="step > 3" ref="heading" tabindex="-1">{{ titles[step] }}</h1>
     <div v-if="step === 0" class="shirt-modes">
-      <button class="shirt-option" @click="chooseMode('single')"><img src="/assets/shirts/einzel.svg" alt="Einzelne Shirts" /><span>Ein Shirt oder gleich mehrere Lieblingsstücke.</span></button>
       <button class="shirt-option" @click="chooseMode('set')"><img src="/assets/shirts/im-set.svg" alt="Im Set" /><span>Ein Motiv für dich, eines fürs Kind.</span></button>
+      <button class="shirt-option" @click="chooseMode('single')"><img src="/assets/shirts/einzel.svg" alt="Einzelne Shirts" /><span>Ein Shirt oder gleich mehrere Lieblingsstücke.</span></button>
     </div>
     <template v-else-if="step === 1">
       <div v-if="mode === 'set'" class="shirt-motif-grid">
@@ -221,7 +221,7 @@ async function putInCart() {
 .shirt-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 36px; }
 .shirt-actions button { padding: 12px 20px; border: 0; border-radius: 8px; background: white; cursor: pointer; }
 .shirt-primary, .shirt-actions .shirt-primary { display: inline-block; background: black; color: white; border-radius: 8px; padding: 12px 20px; text-decoration: none; }
-.shirt-actions .buy-button { margin-top: 0; height: calc(1.2em + 30px); padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: #000; color: #fff; }
+.shirt-actions .buy-button { margin-top: 0; height: calc(1.2em + 30px); padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; background: transparent; color: #000; }
 .shirt-actions .shirt-primary { background: transparent; color: #000; border: 0; border-radius: 0; }
 @media (hover: hover) {
   .shirt-page button:not(:disabled):hover,
@@ -233,7 +233,7 @@ async function putInCart() {
 }
 .shirt-page button:disabled { opacity: .4; cursor: default; }
 .shirt-done { display: grid; justify-items: center; gap: 20px; }
-@media (max-width: 700px) { .shirt-page h1, .shirt-total { font-size: 28px; } .shirt-page { padding: 145px 18px 90px; } .shirt-modes, .shirt-motif-grid, .shirt-choice-grid { grid-template-columns: 1fr; gap: 16px; } .shirt-actions { flex-wrap: wrap; } .shirt-actions > span { order: -1; width: 100%; } .shirt-review li { flex-wrap: wrap; } .shirt-choice { padding: 20px 14px; } }
+@media (max-width: 700px) { .shirt-page h1, .shirt-total { font-size: 28px; } .shirt-page { padding: 145px 18px 200px; } .shirt-modes, .shirt-motif-grid, .shirt-choice-grid { grid-template-columns: 1fr; gap: 16px; } .shirt-actions { position: fixed; z-index: 6000; left: 50%; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: grid; grid-template-columns: repeat(2, 100px); column-gap: 32px; row-gap: 8px; justify-items: center; margin: 0; padding: 12px 20px; background: #fff; } .shirt-single .shirt-actions { width: auto; } .shirt-actions > span { grid-column: 1 / -1; grid-row: 1; } .shirt-actions > button { grid-row: 2; } .shirt-review li { flex-wrap: wrap; } .shirt-choice { padding: 20px 14px; } }
 @media (max-width: 700px) {
   .shirt-start .shirt-modes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .shirt-start .shirt-option img { height: clamp(180px, 28dvh, 260px); }
