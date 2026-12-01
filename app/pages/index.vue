@@ -40,7 +40,8 @@ const slides = computed(() => products.value.map(product => {
 let dispose: (() => void) | undefined
 let stopWatching: (() => void) | undefined
 let generation = 0
-onMounted(() => {
+let preorderTimer: ReturnType<typeof setInterval> | undefined
+function movePreorderButton() {
   const placements = [
     ['12dvh', '8vw', '15dvh', '2vw'], ['22dvh', '12vw', '23dvh', '2vw'],
     ['16dvh', '64vw', '18dvh', '32vw'], ['28dvh', '66vw', '26dvh', '32vw']
@@ -50,8 +51,17 @@ onMounted(() => {
   const candidates = placements.map((_, i) => i).filter(i => i !== previous)
   const index = candidates[Math.floor(Math.random() * candidates.length)]!
   const [top, right, mobileTop, mobileRight] = placements[index]!
-  preorderPlacement.value = { '--preorder-top': top!, '--preorder-right': right!, '--preorder-mobile-top': mobileTop!, '--preorder-mobile-right': mobileRight! }
+  let previousRotation = NaN
+  try { previousRotation = Number(sessionStorage.getItem('beeeda.preorder-rotation') ?? NaN) } catch {}
+  const rotations = [-15, -10, -5, 0, 5, 10, 15].filter(angle => angle !== previousRotation)
+  const rotation = rotations[Math.floor(Math.random() * rotations.length)]!
+  preorderPlacement.value = { '--preorder-top': top!, '--preorder-right': right!, '--preorder-mobile-top': mobileTop!, '--preorder-mobile-right': mobileRight!, '--preorder-rotation': rotation + 'deg' }
+  try { sessionStorage.setItem('beeeda.preorder-rotation', String(rotation)) } catch {}
   try { sessionStorage.setItem('beeeda.preorder-position', String(index)) } catch {}
+}
+onMounted(() => {
+  movePreorderButton()
+  preorderTimer = setInterval(movePreorderButton, 6000)
   updateProductsReturn()
   requestAnimationFrame(() => { returning.value = false })
   stopWatching = watch(slides, async () => {
@@ -65,7 +75,7 @@ onMounted(() => {
     dispose = initCarousel(carousel.value, selected)
   }, { immediate: true, flush: 'post' })
 })
-onBeforeUnmount(() => { generation++; stopWatching?.(); dispose?.() })
+onBeforeUnmount(() => { clearInterval(preorderTimer); generation++; stopWatching?.(); dispose?.() })
 </script>
 <template>
   <main ref="homeScroll" class="home-scroll" :class="{ 'reading-text': readingText }" @scroll.passive="updateProductsReturn" @scrollend.passive="settleText">
@@ -92,7 +102,7 @@ onBeforeUnmount(() => { generation++; stopWatching?.(); dispose?.() })
 .home-scroll > section { scroll-snap-align: start; }
 .home-texts { min-height: 100dvh; scroll-snap-stop: always; }
 .home-scroll .carousel { position: relative; touch-action: pan-y; }
-.shirts-preorder { position: absolute; top: var(--preorder-top, 10dvh); right: var(--preorder-right, 9vw); width: clamp(210px, 22vw, 370px); transform: rotate(18deg); z-index: 6000; display: block; }
+.shirts-preorder { position: absolute; top: var(--preorder-top, 10dvh); right: var(--preorder-right, 9vw); width: clamp(210px, 22vw, 370px); transform: rotate(var(--preorder-rotation, 0deg)); z-index: 6000; display: block; }
 .shirts-preorder img { display: block; width: 100%; height: auto; }
 .shirts-preorder:focus-visible { outline: 2px solid #000; outline-offset: 6px; }
 @media (max-width: 700px) { .shirts-preorder { top: var(--preorder-mobile-top, 15dvh); right: var(--preorder-mobile-right, 2vw); width: min(240px, 64vw); } }
