@@ -136,12 +136,13 @@ async function putInCart() {
       <p v-else-if="christmasOrderDeadline">Für eine Lieferung vor Weihnachten bestelle bitte bis {{ christmasOrderDeadline }}.</p>
     </div>
     <template v-else-if="step === 5">
+      <p>{{ shirtDeliveries.find(d => d.id === delivery)?.name }}</p>
       <ul class="shirt-review"><li v-for="choice in choices" :key="choice.uid"><img :src="motifFor(choice).image" :alt="motifFor(choice).name" /><div><strong>{{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</strong><p>{{ groupFor(choice).colours.find(c => c.id === choice.colour)?.name }} · {{ groupFor(choice).sizes[Number(choice.size)] }}</p><button class="shirt-remove" :aria-label="motifFor(choice).name + ' entfernen'" @click="removeChoice(choice.uid)">Entfernen</button></div><span>{{ money(motifFor(choice).priceCents) }}</span></li></ul>
-      <p>{{ shirtDeliveries.find(d => d.id === delivery)?.name }}</p><p class="shirt-total">{{ money(total) }} <small>zzgl. CHF 7.50 Versand</small></p>
+      <p class="shirt-total">{{ money(total) }} <small>zzgl. CHF 7.50 Versand</small></p>
     </template>
     <div v-else class="shirt-done"><p>Deine {{ choices.length }} Shirts liegen im Warenkorb.</p><p>Möchtest du noch weiterstöbern?</p><a class="shirt-primary" href="/warenkorb">Zum Warenkorb</a><a href="/">Weiterstöbern</a></div>
     <p v-if="message" role="alert">{{ message }}</p>
-    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Shirts · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="buy-button buy-graphic" :disabled="busy || !ready" :aria-busy="busy" :aria-label="busy ? 'Wird hinzugefügt …' : 'Kaufen'" @click="putInCart"><img src="/assets/kaufen-schwarz.svg" alt="" aria-hidden="true" /><span class="buy-label">Kaufen</span></button></nav>
+    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Shirts · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
   </main>
   <div v-if="confirmed" class="purchase-overlay" role="status"><img :src="'/assets/' + confirmationImage + '.svg'" :class="{ 'white-artwork': confirmationImage === 'yuhu' }" alt="Deine Shirts sind jetzt im Warenkorb." /></div>
 </template>
@@ -221,7 +222,8 @@ async function putInCart() {
 .shirt-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 36px; }
 .shirt-actions button { padding: 12px 20px; border: 0; border-radius: 8px; background: white; cursor: pointer; }
 .shirt-primary, .shirt-actions .shirt-primary { display: inline-block; background: black; color: white; border-radius: 8px; padding: 12px 20px; text-decoration: none; }
-.shirt-actions .buy-button { margin-top: 0; height: calc(1.2em + 55px); padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; background: transparent; color: #000; }
+.shirt-actions .shirt-cart-button { margin-top: 0; min-height: 48px; padding: 14px 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #000; border-radius: 12px; background: #000; color: #fff; }
+.shirt-actions .shirt-cart-button:hover:not(:disabled) { background: #222; color: #fff; }
 .shirt-actions .shirt-primary { background: transparent; color: #000; border: 0; border-radius: 0; }
 @media (hover: hover) {
   .shirt-page button:not(:disabled):hover,
@@ -237,12 +239,17 @@ async function putInCart() {
 @media (max-width: 700px) {
   .shirt-start .shirt-modes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .shirt-start .shirt-option img { height: clamp(180px, 28dvh, 260px); }
-  .shirt-actions .buy-button { height: calc(1.2em + 55px); padding-inline: 20px; }
+  .shirt-actions .shirt-cart-button { padding-inline: 24px; }
 }
 .shirt-actions.checkout-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .shirt-actions.checkout-actions > button { grid-row: 1; }
 .shirt-actions.checkout-actions > button:first-child { grid-column: 1; justify-self: start; }
-.shirt-actions.checkout-actions > .buy-button { grid-column: 2; justify-self: center; }
+.shirt-actions.checkout-actions > .shirt-cart-button { grid-column: 2; justify-self: center; }
 @media (max-width: 700px) { .shirt-actions.checkout-actions { width: calc(100% - 36px); box-sizing: border-box; column-gap: 0; padding-inline: 0; } }
+@media (max-width: 700px) {
+  .shirt-actions.checkout-actions { position: static; transform: none; display: flex; justify-content: center; width: 100%; margin-top: 24px; }
+  .shirt-actions.checkout-actions > button:first-child { position: fixed; z-index: 6000; left: calc(50% - 116px); bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .shirt-actions.checkout-actions > .shirt-cart-button { min-height: 52px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .shirt-page :is(button, a, select, label, img) { transition: none; transform: none !important; } }
 </style>
