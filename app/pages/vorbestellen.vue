@@ -35,7 +35,7 @@ if (route.query.auswahl !== undefined) await navigateTo('/shirts', { replace: tr
   <main class="preorder-hero" aria-label="Beeeda auf Bestellung">
     <video v-show="!useAnimation" ref="heroVideo" class="preorder-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/assets/shirts/vorbestellen-poster.jpg" aria-label="Erwachsene und Kind tragen Beeeda-Shirts mit Fliegen- und Pilzmotiv." @loadeddata="startVideo" @canplay="startVideo" @playing="useAnimation = false" @error="useAnimation = true"><source src="/assets/shirts/vorbestellen-web.mp4" type="video/mp4" /></video>
     <picture class="preorder-hero-video preorder-animation" :class="{ 'autoplay-fallback': useAnimation }">
-      <source media="(max-width: 700px)" srcset="/assets/shirts/vorbestellen-animation.webp" type="image/webp" />
+      <source media="(max-width: 700px)" srcset="/assets/shirts/vorbestellen-mobile.webp" type="image/webp" />
       <img :src="useAnimation ? '/assets/shirts/vorbestellen-animation.webp' : '/assets/shirts/vorbestellen-poster.jpg'" alt="Erwachsene und Kind tragen Beeeda-Shirts mit Fliegen- und Pilzmotiv." />
     </picture>
     <img class="preorder-hero-title" src="/assets/shirts/fliegenpilz-titel.png" alt="Fliegenpilz" />
