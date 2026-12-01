@@ -17,15 +17,15 @@ const heading = ref<HTMLElement>()
 type Choice = { uid: number; motif: string; group: string; colour: string; size: string }
 const choices = ref<Choice[]>([])
 let nextId = 0
-const titles = ['Was möchtest du bestellen?', 'Welches Motiv darf es sein?', 'Wähle deine Farbe aus!', 'Welche Grössen brauchst du?', 'Wann möchtest du deine Shirts erhalten?', 'Deine Auswahl', 'Ab in den Warenkorb!']
+const titles = ['Was möchtest du bestellen?', 'Welches Motiv darf es sein?', 'Welche Grössen brauchst du?', 'Wähle deine Farbe aus!', 'Wann möchtest du deine Shirts erhalten?', 'Deine Auswahl', 'Ab in den Warenkorb!']
 const motifFor = (choice: Choice) => shirtMotifs.find(m => m.id === choice.motif)!
 const groupFor = (choice: Choice) => shirtGroups.find(g => g.id === choice.group)!
 const groupsFor = (choice: Choice) => shirtGroups.filter(g => g.audience === motifFor(choice).audience)
 const total = computed(() => choices.value.reduce((sum, choice) => sum + motifFor(choice).priceCents, 0))
 const canContinue = computed(() => {
   if (step.value === 1) return choices.value.length > 0
-  if (step.value === 2) return choices.value.every(c => c.colour && groupFor(c).colours.some(colour => colour.id === c.colour))
-  if (step.value === 3) return choices.value.every(c => c.size !== '' && groupFor(c).sizes[Number(c.size)] !== undefined)
+  if (step.value === 3) return choices.value.every(c => c.colour && groupFor(c).colours.some(colour => colour.id === c.colour))
+  if (step.value === 2) return choices.value.every(c => c.size !== '' && groupFor(c).sizes[Number(c.size)] !== undefined)
   if (step.value === 4) return Boolean(delivery.value)
   return true
 })
@@ -43,7 +43,14 @@ function chooseMode(value: 'set' | 'single') {
   mode.value = value
   step.value = 1
 }
-function changeGroup(choice: Choice) { choice.colour = ''; choice.size = '' }
+function chooseSize(choice: Choice, value: string) {
+  const [groupId, size] = value.split(':')
+  const group = groupsFor(choice).find(group => group.id === groupId)
+  if (!group || size === undefined || !/^\d+$/.test(size) || group.sizes[Number(size)] === undefined) return
+  if (choice.group !== group.id) choice.colour = ''
+  choice.group = group.id
+  choice.size = size
+}
 function removeChoice(uid: number) {
   choices.value = choices.value.filter(choice => choice.uid !== uid)
   mode.value = 'single'
@@ -54,7 +61,7 @@ watch(step, async () => {
   message.value = ''
   await nextTick()
   heading.value?.focus({ preventScroll: true })
-  heading.value?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  window.scrollTo({ top: 0, behavior: 'instant' })
 })
 onMounted(() => refresh())
 async function putInCart() {
@@ -98,7 +105,6 @@ async function putInCart() {
         </button>
       </div>
       <template v-else>
-        <p>Du kannst mehrere Motive und auch dasselbe Motiv mehrmals hinzufügen.</p>
         <div class="shirt-motif-grid">
           <button v-for="motif in shirtMotifs" :key="motif.id" class="shirt-option" :disabled="choices.length >= 50" @click="addMotif(motif.id)">
             <img :src="motif.image" :alt="motif.name" /><strong>{{ motif.name }}</strong><span>{{ motif.audience }}<br />{{ money(motif.priceCents) }}</span><span>+ Hinzufügen<span v-if="choices.some(c => c.motif === motif.id)"> · {{ choices.filter(c => c.motif === motif.id).length }} ausgewählt</span></span>
@@ -112,13 +118,15 @@ async function putInCart() {
         <img class="shirt-small-image" :src="motifFor(choice).image" :alt="motifFor(choice).name" />
         <h2>{{ i + 1 }}. {{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</h2>
         <template v-if="step === 2">
-          <label v-if="motifFor(choice).audience === 'Kids'" :for="`group-${choice.uid}`">Grössengruppe</label>
-          <select v-if="motifFor(choice).audience === 'Kids'" :id="`group-${choice.uid}`" v-model="choice.group" @change="changeGroup(choice)"><option v-for="group in groupsFor(choice)" :key="group.id" :value="group.id">{{ group.id === 'kids' ? group.sizes.map(size => size.replace(/[^\d–]/g, '')).join(', ') : group.name + ' · ' + group.sizes.join(', ') }}</option></select>
-          <fieldset><legend>Shirtfarbe</legend><div class="shirt-colours"><label v-for="colour in groupFor(choice).colours" :key="colour.id" :class="{ selected: choice.colour === colour.id }"><input v-model="choice.colour" type="radio" :name="`colour-${choice.uid}`" :value="colour.id" /><span class="shirt-swatch" :style="{ backgroundColor: colour.hex }"></span>{{ colour.name }}</label></div></fieldset>
+          <label :for="`size-${choice.uid}`">Grösse</label>
+          <select :id="`size-${choice.uid}`" :value="choice.size === '' ? '' : choice.group + ':' + choice.size" @change="chooseSize(choice, ($event.target as HTMLSelectElement).value)">
+            <option disabled value="">Bitte auswählen</option>
+            <template v-for="group in groupsFor(choice)" :key="group.id"><option v-for="(size, index) in group.sizes" :key="group.id + index" :value="group.id + ':' + index">{{ size }}</option></template>
+          </select>
         </template>
         <template v-else>
-          <p>{{ groupFor(choice).name }} · {{ groupFor(choice).colours.find(c => c.id === choice.colour)?.name }}</p>
-          <label :for="`size-${choice.uid}`">Grösse</label><select :id="`size-${choice.uid}`" v-model="choice.size"><option disabled value="">Bitte auswählen</option><option v-for="(size, index) in groupFor(choice).sizes" :key="size" :value="String(index)">{{ size }}</option></select>
+          <p>{{ groupFor(choice).sizes[Number(choice.size)] }}</p>
+          <fieldset><legend>Shirtfarbe</legend><div class="shirt-colours"><label v-for="colour in groupFor(choice).colours" :key="colour.id" :class="{ selected: choice.colour === colour.id }"><input v-model="choice.colour" type="radio" :name="`colour-${choice.uid}`" :value="colour.id" /><span class="shirt-swatch" :style="{ backgroundColor: colour.hex }"></span>{{ colour.name }}</label></div></fieldset>
         </template>
       </section>
     </div>
@@ -226,5 +234,10 @@ async function putInCart() {
 .shirt-page button:disabled { opacity: .4; cursor: default; }
 .shirt-done { display: grid; justify-items: center; gap: 20px; }
 @media (max-width: 700px) { .shirt-page h1, .shirt-total { font-size: 28px; } .shirt-page { padding: 145px 18px 90px; } .shirt-modes, .shirt-motif-grid, .shirt-choice-grid { grid-template-columns: 1fr; gap: 16px; } .shirt-actions { flex-wrap: wrap; } .shirt-actions > span { order: -1; width: 100%; } .shirt-review li { flex-wrap: wrap; } .shirt-choice { padding: 20px 14px; } }
+@media (max-width: 700px) {
+  .shirt-start .shirt-modes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .shirt-start .shirt-option img { height: clamp(180px, 28dvh, 260px); }
+  .shirt-actions .buy-button { height: calc(1.2em + 42px); padding-inline: 20px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .shirt-page :is(button, a, select, label, img) { transition: none; transform: none !important; } }
 </style>
