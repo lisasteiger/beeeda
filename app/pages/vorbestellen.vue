@@ -2,18 +2,30 @@
 useHead({ title: 'Auf Bestellung – Beeeda' })
 const route = useRoute()
 const heroVideo = ref<HTMLVideoElement>()
-onMounted(() => {
+async function startVideo() {
   const video = heroVideo.value
-  if (!video) return
+  if (!video || document.visibilityState === 'hidden') return
   video.muted = true
   video.defaultMuted = true
-  video.play().catch(() => { /* Der Poster bleibt sichtbar, falls der Browser Autoplay blockiert. */ })
+  video.setAttribute('muted', '')
+  if (!video.paused) return
+  try { await video.play() }
+  catch { /* Bei blockiertem Autoplay bleibt das Poster sichtbar; Antippen startet das Video. */ }
+}
+onMounted(() => {
+  startVideo()
+  document.addEventListener('visibilitychange', startVideo)
+  window.addEventListener('pageshow', startVideo)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', startVideo)
+  window.removeEventListener('pageshow', startVideo)
 })
 if (route.query.auswahl !== undefined) await navigateTo('/shirts', { replace: true })
 </script>
 <template>
   <main class="preorder-hero" aria-label="Beeeda auf Bestellung">
-    <video ref="heroVideo" class="preorder-hero-video" autoplay muted loop playsinline preload="auto" poster="/assets/shirts/vorbestellen-poster.jpg" aria-label="Erwachsene und Kind tragen Beeeda-Shirts mit Fliegen- und Pilzmotiv."><source src="/assets/shirts/vorbestellen-web.mp4" type="video/mp4" /></video>
+    <video ref="heroVideo" class="preorder-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="/assets/shirts/vorbestellen-poster.jpg" aria-label="Erwachsene und Kind tragen Beeeda-Shirts mit Fliegen- und Pilzmotiv." @loadeddata="startVideo" @canplay="startVideo" @click="startVideo"><source src="/assets/shirts/vorbestellen-web.mp4" type="video/mp4" /></video>
     <img class="preorder-hero-title" src="/assets/shirts/fliegenpilz-titel.png" alt="Fliegenpilz" />
     <a class="preorder-hero-button" href="/shirts" aria-label="Kaufen – im Set oder einzeln auswählen"><img src="/assets/shirts/vorbestellen-kaufen.svg" alt="Kaufen" /></a>
   </main>
