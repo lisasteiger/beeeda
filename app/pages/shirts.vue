@@ -221,7 +221,7 @@ async function putInCart() {
 .shirt-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 36px; }
 .shirt-actions button { padding: 12px 20px; border: 0; border-radius: 8px; background: white; cursor: pointer; }
 .shirt-primary, .shirt-actions .shirt-primary { display: inline-block; background: black; color: white; border-radius: 8px; padding: 12px 20px; text-decoration: none; }
-.shirt-actions .buy-button { margin-top: 0; height: calc(1.2em + 30px); padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; background: transparent; color: #000; }
+.shirt-actions .buy-button { margin-top: 0; height: calc(1.2em + 55px); padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; background: transparent; color: #000; }
 .shirt-actions .shirt-primary { background: transparent; color: #000; border: 0; border-radius: 0; }
 @media (hover: hover) {
   .shirt-page button:not(:disabled):hover,
@@ -237,7 +237,7 @@ async function putInCart() {
 @media (max-width: 700px) {
   .shirt-start .shirt-modes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .shirt-start .shirt-option img { height: clamp(180px, 28dvh, 260px); }
-  .shirt-actions .buy-button { height: calc(1.2em + 42px); padding-inline: 20px; }
+  .shirt-actions .buy-button { height: calc(1.2em + 55px); padding-inline: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .shirt-page :is(button, a, select, label, img) { transition: none; transform: none !important; } }
 </style>

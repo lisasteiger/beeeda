@@ -447,7 +447,7 @@ html.pinkchaos-page body { overflow-x: clip; overflow-y: visible; }
 
 .pinkchaos .buy-button { margin-top: 0; font-size: var(--corner-link-font-size); font-weight: 500; }
 .pinkchaos .buy-graphic {
-  height: calc(1.2em + 30px);
+  height: calc(1.2em + 55px);
   padding: 0 16px;
   display: inline-flex;
   align-items: center;
