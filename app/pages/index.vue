@@ -103,7 +103,14 @@ onBeforeUnmount(() => { clearInterval(preorderTimer); generation++; stopWatching
 .home-texts { min-height: 100dvh; scroll-snap-stop: always; }
 .home-scroll .carousel { position: relative; touch-action: pan-y; }
 .shirts-preorder { position: absolute; top: var(--preorder-top, 10dvh); right: var(--preorder-right, 9vw); width: clamp(210px, 22vw, 370px); transform: rotate(var(--preorder-rotation, 0deg)); z-index: 6000; display: block; }
-.shirts-preorder img { display: block; width: 100%; height: auto; }
+.shirts-preorder img { display: block; width: 100%; height: auto; animation: preorder-bounce 6s ease-in-out 3s infinite; }
+@keyframes preorder-bounce {
+  0%, 12%, 100% { transform: translateY(0); }
+  4% { transform: translateY(-12px); }
+  7% { transform: translateY(0); }
+  9% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) { .shirts-preorder img { animation: none; } }
 .shirts-preorder:focus-visible { outline: 2px solid #000; outline-offset: 6px; }
 @media (max-width: 700px) { .shirts-preorder { top: var(--preorder-mobile-top, 15dvh); right: var(--preorder-mobile-right, 2vw); width: min(240px, 64vw); } }
 .home-about { position: relative; z-index: 3; display: flex; align-items: center; background: #fff; padding: 48px 0; }
