@@ -67,7 +67,7 @@ function buy() {
         <label for="gift-amount">Dein Gutscheinbetrag in CHF</label>
         <input id="gift-amount" v-model="giftAmount" type="text" inputmode="decimal" autocomplete="off" :aria-invalid="!amountValid" />
       </div>
-      <button id="buy-button" class="buy-button buy-graphic" :disabled="!amountValid || !ready || !catalog || product.status !== 'active' || stock?.soldOut || stock?.available === 0" aria-label="Kaufen" @click="buy"><img src="/assets/kaufen.svg" alt="" aria-hidden="true" /><span class="buy-label">Kaufen</span></button>
+      <button id="buy-button" class="buy-button buy-graphic" :disabled="!amountValid || !ready || !catalog || product.status !== 'active' || stock?.soldOut || stock?.available === 0" aria-label="Kaufen" @click="buy"><img src="/assets/kaufen-schwarz.svg" alt="" aria-hidden="true" /><span class="buy-label">Kaufen</span></button>
       <section v-if="matchingProducts.length" class="product-matching" aria-labelledby="matching-heading">
         <h2 id="matching-heading">Passende Produkte</h2>
         <ProductSuggestions :products="matchingProducts" />
