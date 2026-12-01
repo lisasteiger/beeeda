@@ -141,7 +141,7 @@ async function putInCart() {
     </template>
     <div v-else class="shirt-done"><p>Deine {{ choices.length }} Shirts liegen im Warenkorb.</p><p>Möchtest du noch weiterstöbern?</p><a class="shirt-primary" href="/warenkorb">Zum Warenkorb</a><a href="/">Weiterstöbern</a></div>
     <p v-if="message" role="alert">{{ message }}</p>
-    <nav v-if="step > 0 && step < 6" class="shirt-actions" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span>{{ choices.length }} Shirts · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="buy-button buy-graphic" :disabled="busy || !ready" :aria-busy="busy" :aria-label="busy ? 'Wird hinzugefügt …' : 'Kaufen'" @click="putInCart"><img src="/assets/kaufen-schwarz.svg" alt="" aria-hidden="true" /><span class="buy-label">Kaufen</span></button></nav>
+    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Shirts · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="buy-button buy-graphic" :disabled="busy || !ready" :aria-busy="busy" :aria-label="busy ? 'Wird hinzugefügt …' : 'Kaufen'" @click="putInCart"><img src="/assets/kaufen-schwarz.svg" alt="" aria-hidden="true" /><span class="buy-label">Kaufen</span></button></nav>
   </main>
   <div v-if="confirmed" class="purchase-overlay" role="status"><img :src="'/assets/' + confirmationImage + '.svg'" :class="{ 'white-artwork': confirmationImage === 'yuhu' }" alt="Deine Shirts sind jetzt im Warenkorb." /></div>
 </template>
@@ -239,5 +239,10 @@ async function putInCart() {
   .shirt-start .shirt-option img { height: clamp(180px, 28dvh, 260px); }
   .shirt-actions .buy-button { height: calc(1.2em + 55px); padding-inline: 20px; }
 }
+.shirt-actions.checkout-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.shirt-actions.checkout-actions > button { grid-row: 1; }
+.shirt-actions.checkout-actions > button:first-child { grid-column: 1; justify-self: start; }
+.shirt-actions.checkout-actions > .buy-button { grid-column: 2; justify-self: center; }
+@media (max-width: 700px) { .shirt-actions.checkout-actions { width: calc(100% - 36px); box-sizing: border-box; column-gap: 0; padding-inline: 0; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } .shirt-page :is(button, a, select, label, img) { transition: none; transform: none !important; } }
 </style>
