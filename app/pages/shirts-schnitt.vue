@@ -30,5 +30,5 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 #__nuxt .shirt-fit nav a { padding: 12px 20px; color: #000; text-decoration: none; }
 @media (hover: hover) { #__nuxt .shirt-fit nav a:hover { color: #737373; } }
 @media (max-width: 700px) { .shirt-fit { padding: 145px 18px 100px; } .shirt-fit-intro { top: 145px; } .shirt-fit h1, .shirt-fit p { font-size: 28px; } }
-@media (max-width: 700px) { .shirt-fit-gallery { width: 100%; } .shirt-fit-gallery .gallery-image { width: 100%; height: 75dvh; aspect-ratio: auto; } }
+@media (max-width: 700px) { .shirt-fit-gallery { width: 100%; margin-top: 80px; } .shirt-fit-gallery .gallery-image { width: 100%; height: 75dvh; aspect-ratio: auto; } }
 </style>
