@@ -108,8 +108,7 @@ async function putInCart() {
       </div>
       <template v-else>
         <div class="shirt-motif-grid">
-          <template v-for="(motif, index) in shirtMotifs" :key="motif.id">
-          <img v-if="index % 2 === 0" class="shirt-motif-title shirt-motif-row-title" :src="'/assets/shirts/' + (index === 0 ? 'fliege-pilz' : 'apfel-raupe') + '-titel.webp'" :alt="index === 0 ? 'Fliege & Pilz' : 'Apfel & Raupe'" />
+          <template v-for="motif in shirtMotifs" :key="motif.id">
           <button class="shirt-option" :disabled="choices.length >= 50" @click="addMotif(motif.id)">
             <img :src="motif.image" :alt="motif.name" /><strong>{{ motif.name }}</strong><span>{{ motif.audience }}<br /><template v-if="motif.audience === 'Kids'">Shirt CHF 30.00<br />Hoodie CHF 40.00</template><template v-else>{{ money(motif.priceCents) }}</template></span><span>+ Hinzufügen<span v-if="choices.some(c => c.motif === motif.id)"> · {{ choices.filter(c => c.motif === motif.id).length }} ausgewählt</span></span>
           </button>
@@ -180,7 +179,6 @@ async function putInCart() {
   .shirt-page :is(button:not(:disabled), a):hover img { transform: scale(1.03); }
 }
 .shirt-motif-grid .shirt-motif-title { width: min(100%, 350px); height: auto; object-fit: contain; align-self: center; justify-self: center; }
-.shirt-motif-row-title { grid-column: 1 / -1; }
 .shirt-option:focus-visible { outline: 2px solid black; outline-offset: 4px; }
 .shirt-option strong { font-size: var(--corner-link-font-size); font-weight: 500; }
 .shirt-option img { width: 100%; height: 210px; object-fit: contain; }
@@ -194,7 +192,6 @@ async function putInCart() {
 .shirt-start .shirt-option img { height: clamp(240px, 48dvh, 500px); filter: brightness(0); }
 .shirt-modes .shirt-option:hover { outline: none; }
 .shirt-modes .shirt-motif-grid .shirt-motif-title { width: min(100%, 350px); height: auto; object-fit: contain; align-self: center; justify-self: center; }
-.shirt-motif-row-title { grid-column: 1 / -1; }
 .shirt-option:focus-visible { outline: 2px solid black; outline-offset: 4px; }
 .shirt-pair { display: flex; width: 100%; }
 .shirt-pair img { width: 58%; height: 270px; }
