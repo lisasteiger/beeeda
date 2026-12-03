@@ -101,15 +101,19 @@ async function putInCart() {
     <template v-else-if="step === 1">
       <div v-if="mode === 'set'" class="shirt-motif-grid">
         <button v-for="set in shirtSets" :key="set.name" class="shirt-option" :aria-pressed="selectedSet === set.name" @click="chooseSet(set.name)">
+          <img class="shirt-motif-title" :src="'/assets/shirts/' + (set.motifs[0] === 'fliege' ? 'fliege-pilz' : 'apfel-raupe') + '-titel.webp'" :alt="set.name" />
           <div class="shirt-pair"><img v-for="id in set.motifs" :key="id" :src="shirtMotifs.find(m => m.id === id)!.image" :alt="shirtMotifs.find(m => m.id === id)!.name" /></div>
           <strong>{{ set.name }}</strong><span>1 Erw. Shirt + 1 Kids Shirt<br />CHF 75.00</span><span>1 Erw. Shirt + 1 Kids Hoodie<br />CHF 85.00</span>
         </button>
       </div>
       <template v-else>
         <div class="shirt-motif-grid">
-          <button v-for="motif in shirtMotifs" :key="motif.id" class="shirt-option" :disabled="choices.length >= 50" @click="addMotif(motif.id)">
+          <template v-for="(motif, index) in shirtMotifs" :key="motif.id">
+          <img v-if="index % 2 === 0" class="shirt-motif-title shirt-motif-row-title" :src="'/assets/shirts/' + (index === 0 ? 'fliege-pilz' : 'apfel-raupe') + '-titel.webp'" :alt="index === 0 ? 'Fliege & Pilz' : 'Apfel & Raupe'" />
+          <button class="shirt-option" :disabled="choices.length >= 50" @click="addMotif(motif.id)">
             <img :src="motif.image" :alt="motif.name" /><strong>{{ motif.name }}</strong><span>{{ motif.audience }}<br /><template v-if="motif.audience === 'Kids'">Shirt CHF 30.00<br />Hoodie CHF 40.00</template><template v-else>{{ money(motif.priceCents) }}</template></span><span>+ Hinzufügen<span v-if="choices.some(c => c.motif === motif.id)"> · {{ choices.filter(c => c.motif === motif.id).length }} ausgewählt</span></span>
           </button>
+          </template>
         </div>
         <ul class="shirt-selection" aria-live="polite"><li v-for="(choice, i) in choices" :key="choice.uid">{{ i + 1 }}. {{ motifFor(choice).name }} · {{ motifFor(choice).audience }} <button @click="choices.splice(i, 1)" :aria-label="`${motifFor(choice).name}, Shirt ${i + 1} entfernen`">Entfernen</button></li></ul>
       </template>
@@ -175,6 +179,8 @@ async function putInCart() {
 @media (hover: hover) and (pointer: fine) {
   .shirt-page :is(button:not(:disabled), a):hover img { transform: scale(1.03); }
 }
+.shirt-motif-grid .shirt-motif-title { width: min(100%, 350px); height: auto; object-fit: contain; align-self: center; justify-self: center; }
+.shirt-motif-row-title { grid-column: 1 / -1; }
 .shirt-option:focus-visible { outline: 2px solid black; outline-offset: 4px; }
 .shirt-option strong { font-size: var(--corner-link-font-size); font-weight: 500; }
 .shirt-option img { width: 100%; height: 210px; object-fit: contain; }
@@ -187,7 +193,9 @@ async function putInCart() {
 .shirt-start .shirt-option { padding: 0; }
 .shirt-start .shirt-option img { height: clamp(240px, 48dvh, 500px); filter: brightness(0); }
 .shirt-modes .shirt-option:hover { outline: none; }
-.shirt-modes .shirt-option:focus-visible { outline: 2px solid black; outline-offset: 4px; }
+.shirt-modes .shirt-motif-grid .shirt-motif-title { width: min(100%, 350px); height: auto; object-fit: contain; align-self: center; justify-self: center; }
+.shirt-motif-row-title { grid-column: 1 / -1; }
+.shirt-option:focus-visible { outline: 2px solid black; outline-offset: 4px; }
 .shirt-pair { display: flex; width: 100%; }
 .shirt-pair img { width: 58%; height: 270px; }
 .shirt-pair img + img { margin-left: -16%; }

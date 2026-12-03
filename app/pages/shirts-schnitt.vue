@@ -5,7 +5,7 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 <template>
   <main class="shirt-fit">
     <section class="shirt-fit-intro" aria-label="Unsere Shirts">
-      <p>Unsere Shirts gibt es im Set für Kids und Erwachsene mit Kombi-Motiven. Oder als Einzelshirts, ganz unabhängig voneinander!</p>
+      <p>4 Motive und 2 Sets!<br />Unsere Shirts gibt es im Set für Kids und Erwachsene mit Kombi-Motiven. Oder als Einzelshirts, ganz unabhängig voneinander!</p>
     <nav aria-label="Weiter zur Shirtauswahl">
         <a href="/vorbestellen">Zurück</a>
         <a href="/shirts">Weiter</a>
