@@ -5,7 +5,7 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 <template>
   <main class="shirt-fit">
     <section class="shirt-fit-intro" aria-label="Unsere Shirts">
-      <p>4 Motive und 2 Sets!<br />Unsere Shirts gibt es im Set für Kids und Erwachsene mit Kombi-Motiven. Oder als Einzelshirts, ganz unabhängig voneinander!</p>
+      <div class="shirt-fit-copy"><h1>4 Motive und 2 Sets!</h1><p>Unsere Shirts gibt es im Set für Kids und Erwachsene mit Kombi-Motiven. Oder als Einzelshirts, ganz unabhängig voneinander!</p></div>
     <nav aria-label="Weiter zur Shirtauswahl">
         <a href="/vorbestellen">Zurück</a>
         <a href="/shirts">Weiter</a>
@@ -24,8 +24,9 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 .shirt-fit-gallery { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 0; width: min(98%, calc(100dvh - 2vh - 1rem - 1vw)); }
 .shirt-fit-gallery .gallery-image { width: 92%; aspect-ratio: 25 / 27; }
 .shirt-fit h1, .shirt-fit p { font-size: 35px; font-weight: 500; line-height: 1.18; margin: 0 auto 34px; }
-.shirt-fit h1 { margin-bottom: 8px; }
-.shirt-fit-intro > p { grid-row: 2; margin-bottom: 0; }
+.shirt-fit h1 { margin-bottom: 24px; }
+.shirt-fit-copy { grid-row: 2; }
+.shirt-fit-copy p { margin-bottom: 0; }
 .shirt-fit nav { grid-row: 3; align-self: center; display: flex; justify-content: center; align-items: center; gap: 48px; margin: 0; font-size: var(--corner-link-font-size); font-weight: 500; line-height: 1.45; }
 #__nuxt .shirt-fit nav a { padding: 12px 20px; color: #000; text-decoration: none; }
 @media (hover: hover) { #__nuxt .shirt-fit nav a:hover { color: #737373; } }
