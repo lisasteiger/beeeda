@@ -21,7 +21,8 @@ const titles = ['Was möchtest du bestellen?', 'Welches Motiv darf es sein?', 'W
 const motifFor = (choice: Choice) => shirtMotifs.find(m => m.id === choice.motif)!
 const groupFor = (choice: Choice) => shirtGroups.find(g => g.id === choice.group)!
 const groupsFor = (choice: Choice) => shirtGroups.filter(g => g.audience === motifFor(choice).audience)
-const total = computed(() => choices.value.reduce((sum, choice) => sum + motifFor(choice).priceCents, 0))
+const priceFor = (choice: Choice) => choice.group === 'pullover' ? 4000 : motifFor(choice).priceCents
+const total = computed(() => choices.value.reduce((sum, choice) => sum + priceFor(choice), 0))
 const canContinue = computed(() => {
   if (step.value === 1) return choices.value.length > 0
   if (step.value === 3) return choices.value.every(c => c.colour && groupFor(c).colours.some(colour => colour.id === c.colour))
@@ -94,20 +95,20 @@ async function putInCart() {
     <p v-if="!shirtOrdersEnabled && step > 0" class="shirt-preview">Vorschau – die Shirtbestellung ist noch nicht freigeschaltet.</p>
     <h1 v-if="step > 3" ref="heading" tabindex="-1">{{ titles[step] }}</h1>
     <div v-if="step === 0" class="shirt-modes">
-      <button class="shirt-option" @click="chooseMode('set')"><img src="/assets/shirts/im-set.svg" alt="Im Set" /><span>Ein Motiv für dich, eines fürs Kind.</span></button>
-      <button class="shirt-option" @click="chooseMode('single')"><img src="/assets/shirts/einzel.svg" alt="Einzelne Shirts" /><span>Ein Shirt oder gleich mehrere Lieblingsstücke.</span></button>
+      <button class="shirt-option" @click="chooseMode('set')"><img src="/assets/shirts/im-set.svg" alt="Im Set" /></button>
+      <button class="shirt-option" @click="chooseMode('single')"><img src="/assets/shirts/einzel.svg" alt="Einzelne Shirts" /></button>
     </div>
     <template v-else-if="step === 1">
       <div v-if="mode === 'set'" class="shirt-motif-grid">
         <button v-for="set in shirtSets" :key="set.name" class="shirt-option" :aria-pressed="selectedSet === set.name" @click="chooseSet(set.name)">
           <div class="shirt-pair"><img v-for="id in set.motifs" :key="id" :src="shirtMotifs.find(m => m.id === id)!.image" :alt="shirtMotifs.find(m => m.id === id)!.name" /></div>
-          <strong>{{ set.name }}</strong><span>1 Erwachsenenshirt + 1 Kindershirt<br />CHF 70.–</span>
+          <strong>{{ set.name }}</strong><span>1 Erw. Shirt + 1 Kids Shirt<br />CHF 75.00</span><span>1 Erw. Shirt + 1 Kids Hoodie<br />CHF 85.00</span>
         </button>
       </div>
       <template v-else>
         <div class="shirt-motif-grid">
           <button v-for="motif in shirtMotifs" :key="motif.id" class="shirt-option" :disabled="choices.length >= 50" @click="addMotif(motif.id)">
-            <img :src="motif.image" :alt="motif.name" /><strong>{{ motif.name }}</strong><span>{{ motif.audience }}<br />{{ money(motif.priceCents) }}</span><span>+ Hinzufügen<span v-if="choices.some(c => c.motif === motif.id)"> · {{ choices.filter(c => c.motif === motif.id).length }} ausgewählt</span></span>
+            <img :src="motif.image" :alt="motif.name" /><strong>{{ motif.name }}</strong><span>{{ motif.audience }}<br /><template v-if="motif.audience === 'Kids'">Shirt CHF 30.00<br />Hoodie CHF 40.00</template><template v-else>{{ money(motif.priceCents) }}</template></span><span>+ Hinzufügen<span v-if="choices.some(c => c.motif === motif.id)"> · {{ choices.filter(c => c.motif === motif.id).length }} ausgewählt</span></span>
           </button>
         </div>
         <ul class="shirt-selection" aria-live="polite"><li v-for="(choice, i) in choices" :key="choice.uid">{{ i + 1 }}. {{ motifFor(choice).name }} · {{ motifFor(choice).audience }} <button @click="choices.splice(i, 1)" :aria-label="`${motifFor(choice).name}, Shirt ${i + 1} entfernen`">Entfernen</button></li></ul>
@@ -118,15 +119,22 @@ async function putInCart() {
         <img class="shirt-small-image" :src="motifFor(choice).image" :alt="motifFor(choice).name" />
         <h2>{{ i + 1 }}. {{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</h2>
         <template v-if="step === 2">
-          <label :for="`size-${choice.uid}`">Grösse</label>
-          <select :id="`size-${choice.uid}`" :value="choice.size === '' ? '' : choice.group + ':' + choice.size" @change="chooseSize(choice, ($event.target as HTMLSelectElement).value)">
+          <label :for="`size-${choice.uid}`">{{ motifFor(choice).audience === 'Kids' ? 'Shirt · Grösse' : 'Grösse' }}</label>
+          <select :id="`size-${choice.uid}`" :value="choice.size === '' || choice.group === 'pullover' ? '' : choice.group + ':' + choice.size" @change="chooseSize(choice, ($event.target as HTMLSelectElement).value)">
             <option disabled value="">Bitte auswählen</option>
-            <template v-for="group in groupsFor(choice)" :key="group.id"><option v-for="(size, index) in group.sizes" :key="group.id + index" :value="group.id + ':' + index">{{ size }}</option></template>
+            <template v-for="group in groupsFor(choice).filter(g => g.id !== 'pullover')" :key="group.id"><option v-for="(size, index) in group.sizes" :key="group.id + index" :value="group.id + ':' + index">{{ size }}</option></template>
           </select>
+          <template v-if="motifFor(choice).audience === 'Kids'">
+            <label :for="`pullover-size-${choice.uid}`">Hoodie · Grösse</label>
+            <select :id="`pullover-size-${choice.uid}`" :value="choice.group === 'pullover' ? 'pullover:' + choice.size : ''" @change="chooseSize(choice, ($event.target as HTMLSelectElement).value)">
+              <option disabled value="">Bitte auswählen</option>
+              <option v-for="(size, index) in shirtGroups.find(g => g.id === 'pullover')!.sizes" :key="index" :value="'pullover:' + index">{{ size }}</option>
+            </select>
+          </template>
         </template>
         <template v-else>
-          <p>{{ groupFor(choice).sizes[Number(choice.size)] }}</p>
-          <fieldset><legend>Shirtfarbe</legend><div class="shirt-colours"><label v-for="colour in groupFor(choice).colours" :key="colour.id" :class="{ selected: choice.colour === colour.id }"><input v-model="choice.colour" type="radio" :name="`colour-${choice.uid}`" :value="colour.id" /><span class="shirt-swatch" :style="{ backgroundColor: colour.hex }"></span>{{ colour.name }}</label></div></fieldset>
+          <p>{{ choice.group === 'pullover' ? 'Hoodie' : 'Shirt' }} · {{ groupFor(choice).sizes[Number(choice.size)] }}</p>
+          <fieldset><legend>{{ choice.group === 'pullover' ? 'Hoodiefarbe' : 'Shirtfarbe' }}</legend><div class="shirt-colours"><label v-for="colour in groupFor(choice).colours" :key="colour.id" :class="{ selected: choice.colour === colour.id }"><input v-model="choice.colour" type="radio" :name="`colour-${choice.uid}`" :value="colour.id" /><span class="shirt-swatch" :style="{ backgroundColor: colour.hex }"></span>{{ colour.name }}</label></div></fieldset>
         </template>
       </section>
     </div>
@@ -137,12 +145,13 @@ async function putInCart() {
     </div>
     <template v-else-if="step === 5">
       <p>{{ shirtDeliveries.find(d => d.id === delivery)?.name }}</p>
-      <ul class="shirt-review"><li v-for="choice in choices" :key="choice.uid"><img :src="motifFor(choice).image" :alt="motifFor(choice).name" /><div><strong>{{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</strong><p>{{ groupFor(choice).colours.find(c => c.id === choice.colour)?.name }} · {{ groupFor(choice).sizes[Number(choice.size)] }}</p><button class="shirt-remove" :aria-label="motifFor(choice).name + ' entfernen'" @click="removeChoice(choice.uid)">Entfernen</button></div><span>{{ money(motifFor(choice).priceCents) }}</span></li></ul>
+      <ul class="shirt-review"><li v-for="choice in choices" :key="choice.uid"><img :src="motifFor(choice).image" :alt="motifFor(choice).name" /><div><strong>{{ choice.group === 'pullover' ? 'Hoodie · ' : '' }}{{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</strong><p>{{ groupFor(choice).colours.find(c => c.id === choice.colour)?.name }} · {{ groupFor(choice).sizes[Number(choice.size)] }}</p><button class="shirt-remove" :aria-label="motifFor(choice).name + ' entfernen'" @click="removeChoice(choice.uid)">Entfernen</button></div><span>{{ money(priceFor(choice)) }}</span></li></ul>
       <p class="shirt-total">{{ money(total) }} <small>zzgl. CHF 7.50 Versand</small></p>
     </template>
     <div v-else class="shirt-done"><p>Deine {{ choices.length }} Shirts liegen im Warenkorb.</p><p>Möchtest du noch weiterstöbern?</p><a class="shirt-primary" href="/warenkorb">Zum Warenkorb</a><a href="/">Weiterstöbern</a></div>
     <p v-if="message" role="alert">{{ message }}</p>
-    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Shirts · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
+    <nav v-if="step === 0" class="shirt-actions start-actions" aria-label="Bestellschritte"><a href="/shirts-schnitt">Zurück</a><button class="shirt-primary" @click="chooseMode(mode)">Weiter</button></nav>
+    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Artikel · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
   </main>
   <div v-if="confirmed" class="purchase-overlay" role="status"><img :src="'/assets/' + confirmationImage + '.svg'" :class="{ 'white-artwork': confirmationImage === 'yuhu' }" alt="Deine Shirts sind jetzt im Warenkorb." /></div>
 </template>
@@ -173,7 +182,7 @@ async function putInCart() {
 .shirt-modes { max-width: 760px; margin-inline: auto; justify-items: center; }
 .shirt-modes .shirt-option { width: 100%; text-align: center; }
 .shirt-modes .shirt-option > span { font-size: var(--corner-link-font-size); font-weight: 500; line-height: 1.45; }
-.shirt-page.shirt-start { max-width: 1200px; min-height: 100dvh; box-sizing: border-box; display: flex; align-items: center; }
+.shirt-page.shirt-start { max-width: 1200px; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .shirt-start .shirt-modes { width: 100%; max-width: 1100px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 5vw, 80px); }
 .shirt-start .shirt-option { padding: 0; }
 .shirt-start .shirt-option img { height: clamp(240px, 48dvh, 500px); filter: brightness(0); }
@@ -225,6 +234,9 @@ async function putInCart() {
 .shirt-actions .shirt-cart-button { margin-top: 0; min-height: 48px; padding: 14px 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #000; border-radius: 12px; background: #000; color: #fff; }
 .shirt-actions .shirt-cart-button:hover:not(:disabled) { background: #222; color: #fff; }
 .shirt-actions .shirt-primary { background: transparent; color: #000; border: 0; border-radius: 0; }
+#__nuxt .start-actions > a { padding: 12px 20px; color: #000; text-decoration: none; }
+.shirt-actions.start-actions { gap: 48px; }
+.shirt-actions.start-actions > * { grid-row: 1; }
 @media (hover: hover) {
   .shirt-page button:not(:disabled):hover,
   .shirt-page a:hover,
