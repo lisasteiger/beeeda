@@ -40,7 +40,7 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 <style scoped>
 .shirt-fit { min-height: 100dvh; box-sizing: border-box; padding: 170px 24px 100px; text-align: center; }
 .shirt-fit-intro { position: sticky; top: 170px; z-index: 1; max-width: 700px; min-height: calc(100dvh - 270px); margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 36px; }
-.shirt-fit-gallery { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 0; width: min(98%, calc(100dvh - 2vh - 1rem - 1vw)); }
+.shirt-fit-gallery { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 0; width: min(98%, calc(100dvh - 2vh - 1rem - 1vw)); background: #fff; }
 .shirt-fit-gallery .gallery-image { width: 92%; aspect-ratio: 25 / 27; }
 .shirt-fit h1, .shirt-fit p { font-size: 35px; font-weight: 500; line-height: 1.18; margin: 0 auto 34px; }
 .shirt-fit h1 { margin-bottom: 24px; }
