@@ -153,7 +153,6 @@ async function putInCart() {
     </template>
     <div v-else class="shirt-done"><p>Deine {{ choices.length }} Shirts liegen im Warenkorb.</p><p>Möchtest du noch weiterstöbern?</p><a class="shirt-primary" href="/warenkorb">Zum Warenkorb</a><a href="/">Weiterstöbern</a></div>
     <p v-if="message" role="alert">{{ message }}</p>
-    <nav v-if="step === 0" class="shirt-actions start-actions" aria-label="Bestellschritte"><a href="/shirts-schnitt">Zurück</a><button class="shirt-primary" @click="chooseMode(mode)">Weiter</button></nav>
     <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Artikel · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
   </main>
   <div v-if="confirmed" class="purchase-overlay" role="status"><img :src="'/assets/' + confirmationImage + '.svg'" :class="{ 'white-artwork': confirmationImage === 'yuhu' }" alt="Deine Shirts sind jetzt im Warenkorb." /></div>
@@ -239,9 +238,6 @@ async function putInCart() {
 .shirt-actions .shirt-cart-button { margin-top: 0; min-height: 48px; padding: 14px 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #000; border-radius: 12px; background: #000; color: #fff; }
 .shirt-actions .shirt-cart-button:hover:not(:disabled) { background: #222; color: #fff; }
 .shirt-actions .shirt-primary { background: transparent; color: #000; border: 0; border-radius: 0; }
-#__nuxt .start-actions > a { padding: 12px 20px; color: #000; text-decoration: none; }
-.shirt-actions.start-actions { gap: 48px; }
-.shirt-actions.start-actions > * { grid-row: 1; }
 @media (hover: hover) {
   .shirt-page button:not(:disabled):hover,
   .shirt-page a:hover,

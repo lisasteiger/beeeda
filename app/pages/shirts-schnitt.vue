@@ -26,7 +26,7 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 .shirt-fit h1 { margin-bottom: 24px; }
 .shirt-fit-copy { width: 100%; }
 .shirt-fit-copy p { margin-bottom: 0; }
-.shirt-fit nav { display: flex; justify-content: center; align-items: center; gap: 48px; margin: 0; font-size: var(--corner-link-font-size); font-weight: 500; line-height: 1.45; }
+.shirt-fit nav { transform: translateY(60px); display: flex; justify-content: center; align-items: center; gap: 48px; margin: 0; font-size: var(--corner-link-font-size); font-weight: 500; line-height: 1.45; }
 .shirt-fit-buy { display: block; width: 190px; max-width: 52vw; animation: shirt-buy-bounce 4s ease-out infinite; }
 @keyframes shirt-buy-bounce { 0%, 14%, 100% { transform: translateY(0); } 4% { transform: translateY(-12px); } 7% { transform: translateY(0); } 10% { transform: translateY(-5px); } }
 .shirt-fit-buy img { display: block; width: 100%; height: auto; transition: transform 180ms ease-out; }
@@ -34,5 +34,5 @@ const photos = ['02', '014', '01', '05', '08', '06', '011']
 @media (hover: hover) { .shirt-fit-buy:hover img { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .shirt-fit-buy { animation: none; } .shirt-fit-buy img { transition: none; transform: none; } }
 @media (max-width: 700px) { .shirt-fit { padding: 145px 18px 100px; } .shirt-fit-intro { top: 145px; } .shirt-fit h1, .shirt-fit p { font-size: 28px; } }
-@media (max-width: 700px) { .shirt-fit-gallery { width: 100%; margin-top: 80px; } .shirt-fit-gallery .gallery-image { width: 100%; height: 75dvh; aspect-ratio: auto; } }
+@media (max-width: 700px) { .shirt-fit nav { transform: translateY(100px); } .shirt-fit-gallery { width: 100%; margin-top: 80px; } .shirt-fit-gallery .gallery-image { width: 100%; height: 75dvh; aspect-ratio: auto; } }
 </style>
