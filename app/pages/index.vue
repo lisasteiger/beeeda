@@ -80,7 +80,7 @@ onBeforeUnmount(() => { clearInterval(preorderTimer); generation++; stopWatching
 <template>
   <main ref="homeScroll" class="home-scroll" :class="{ 'reading-text': readingText }" @scroll.passive="updateProductsReturn" @scrollend.passive="settleText">
   <section id="carousel" ref="carousel" class="carousel" aria-label="Produkte" tabindex="0">
-    <a v-if="!preorderButtonDraft" class="shirts-preorder" :style="preorderPlacement" href="/vorbestellen"><img src="/assets/shirts/vorbestellen.svg" alt="Kleidung vorbestellen" /></a>
+    <a v-if="!preorderButtonDraft" class="shirts-preorder" :style="preorderPlacement" href="/shirts-schnitt"><img src="/assets/shirts/vorbestellen.svg" alt="Kleidung vorbestellen" /></a>
     <div class="carousel-inner">
       <div v-for="slide in slides" :key="slide.id" class="item" :data-product-id="slide.id" :data-sold="slide.sold" :data-reduced="slide.reduced">
         <component :is="slide.href ? 'a' : 'span'" :href="slide.href" class="image-link" draggable="false"><img :src="slide.cover" :alt="slide.name + (slide.sold ? ' – verkauft' : slide.reduced ? ' – reduziert' : '')" /></component>
