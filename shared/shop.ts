@@ -1,16 +1,16 @@
 export type Product = {
   productId: string; name: string; size?: string; reduced?: boolean; stockQuantity?: number | null; stockDisplay?: 'Anzahl' | 'Einzelstück'; status: 'draft' | 'active' | 'archived'; priceCents: number;
-  shippingClass?: 'small' | 'large'; customAmount?: boolean; configurableShirt?: boolean; makingMethod?: string; description: string; materials: string; measurements: string;
+  shippingClass?: 'small' | 'large' | 'free'; customAmount?: boolean; configurableShirt?: boolean; makingMethod?: string; description: string; materials: string; measurements: string;
   pricingInfo?: string; materialBehavior?: string; care: string; cover: string; hero: string; thumbnail: string; archiveImage: string;
   gallery: string[]; displayOrder: number; available?: number | null; soldOut?: boolean; relatedProducts?: string[]
 }
-export type CartLine = { productId: string; quantity: number; amountCents?: number }
+export type CartLine = { productId: string; quantity: number; amountCents?: number; note?: string }
 export function validGiftAmount(value: unknown): value is number {
   return Number.isSafeInteger(value) && Number(value) >= 100 && Number(value) <= 100000
 }
 export function cartUnitPrice(product: Pick<Product, 'priceCents' | 'customAmount'>, line: Pick<CartLine, 'amountCents'>) {
   if (product.customAmount) {
-    if (!validGiftAmount(line.amountCents)) throw new Error('Bitte gib einen Gutscheinbetrag zwischen CHF 1 und CHF 1000 ein.')
+    if (!validGiftAmount(line.amountCents)) throw new Error('Bitte gib einen Betrag zwischen CHF 1 und CHF 1000 ein.')
     return line.amountCents
   }
   if (line.amountCents !== undefined) throw new Error('Für dieses Produkt ist kein freier Betrag möglich.')
@@ -42,7 +42,9 @@ export function productSuggestions(products: Product[], currentId: string, limit
 }
 export function shippingCents(lines: { quantity: number; shippingClass?: string; customAmount?: boolean }[]) {
   if (!lines.length) return 0
-  if (lines.every(line => line.customAmount)) return 200
+  const shipped = lines.filter(line => line.shippingClass !== 'free')
+  if (!shipped.length) return 0
+  if (shipped.every(line => line.customAmount)) return 200
   return 750
 }
 export const money = (cents: number) => 'CHF ' + (cents / 100).toFixed(2)
@@ -56,7 +58,8 @@ export function validateCart(input: unknown): CartLine[] {
     }
     seen.add(line.productId)
     if (line.amountCents !== undefined && !validGiftAmount(line.amountCents)) throw new Error('Ungültiger Gutscheinbetrag.')
-    return { productId: line.productId, quantity: line.quantity, ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }
+    if (line.note !== undefined && (line.productId !== 'bstll' || typeof line.note !== 'string' || line.note.length > 500)) throw new Error('Ungültige Notiz (maximal 500 Zeichen).')
+    return { productId: line.productId, quantity: line.quantity, ...(line.note !== undefined ? { note: line.note.trim() } : {}), ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }
   })
 }
 

@@ -1,7 +1,8 @@
+import { manualOrderProduct } from '#shared/manual-order'
 import { database, productList, synchronizeContentInventory } from '../utils/shop'
 import { shirtProducts } from '#shared/shirts'
 export default defineEventHandler(async event => {
-  const products = [...(await productList(event)).filter(product => product.status !== 'draft'), ...shirtProducts()]
+  const products = [...(await productList(event)).filter(product => product.status !== 'draft'), ...shirtProducts(), manualOrderProduct]
   const config = useRuntimeConfig(event)
   if (!config.supabaseSecretKey) return { products: products.map(product => ({ ...product, available: null, soldOut: false })), checkoutReady: false }
   try {

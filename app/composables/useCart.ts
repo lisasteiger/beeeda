@@ -12,8 +12,9 @@ export function useCart() {
         const productId = line?.productId || line?.id
         if (!isProductId(productId) || seen.has(productId) || !Number.isInteger(line?.quantity) || line.quantity < 1) return []
         if (line.amountCents !== undefined && !validGiftAmount(line.amountCents)) return []
+        if (line.note !== undefined && (productId !== 'bstll' || typeof line.note !== 'string' || line.note.length > 500)) return []
         seen.add(productId)
-        return [{ productId, quantity: Math.min(99, line.quantity), ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }]
+        return [{ productId, ...(line.note !== undefined ? { note: line.note } : {}), quantity: Math.min(99, line.quantity), ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }]
       })
     } catch {}
     ready.value = true
@@ -24,7 +25,7 @@ export function useCart() {
   const items = computed(() => lines.value.map(line => {
     const product = catalog.value?.products.find(product => product.productId === line.productId)
     if (!product) return null
-    try { return { ...product, priceCents: cartUnitPrice(product, line), quantity: line.quantity } }
+    try { return { ...product, priceCents: cartUnitPrice(product, line), note: line.note, quantity: line.quantity } }
     catch { return null }
   }).filter(item => item !== null))
   const count = computed(() => lines.value.reduce((sum, item) => sum + item.quantity, 0))
@@ -40,10 +41,15 @@ export function useCart() {
     const existing = lines.value.find(line => line.productId === productId)
     lines.value = [...lines.value.filter(line => line.productId !== productId), ...(amount ? [{ ...existing, productId, quantity: amount }] : [])]
   }
-  function add(productId: string, amountCents?: number) {
+  function add(productId: string, amountCents?: number, note?: string) {
     const product = catalog.value?.products.find(product => product.productId === productId)
     if (!product) return
     cartUnitPrice(product, { amountCents })
+    if (note !== undefined && (productId !== 'bstll' || note.length > 500)) throw new Error('Ungültige Notiz.')
+    if (productId === 'bstll') {
+      lines.value = [...lines.value.filter(line => line.productId !== productId), { productId, quantity: 1, amountCents, note: note?.trim() }]
+      return
+    }
     if (product.customAmount) {
       const existing = lines.value.find(line => line.productId === productId)
       if (existing?.amountCents !== amountCents) {
