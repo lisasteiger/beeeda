@@ -13,3 +13,11 @@ test('manual orders retain amount and note and only their own shipping is free',
   assert.throws(() => validateCart([{ ...line, note: 'x'.repeat(501) }]))
   assert.throws(() => validateCart([{ ...line, productId: 'other' }]))
 })
+
+test('individual manual items keep distinct amounts and notes', () => {
+  const ids = ['bstll-12345678-1234-4234-8234-123456789012', 'bstll-12345678-1234-4234-8234-123456789013']
+  const lines = validateCart(ids.map((productId, i) => ({ productId, quantity: 1, amountCents: i ? 3000 : 4500, note: i ? 'Shirt' : 'Mütze' })))
+  assert.equal(lines.length, 2)
+  assert.equal(lines[0].note, 'Mütze')
+  assert.equal(lines[1].amountCents, 3000)
+})

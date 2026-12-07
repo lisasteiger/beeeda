@@ -1,3 +1,5 @@
+import { manualProductFor } from '#shared/manual-order'
+import { isManualOrderId } from '#shared/shop'
 import { money, shippingCents, isProductId, cartUnitPrice, validGiftAmount, type CartLine, type Product } from '#shared/shop'
 export function useCart() {
   const lines = useState<CartLine[]>('cart', () => [])
@@ -12,7 +14,7 @@ export function useCart() {
         const productId = line?.productId || line?.id
         if (!isProductId(productId) || seen.has(productId) || !Number.isInteger(line?.quantity) || line.quantity < 1) return []
         if (line.amountCents !== undefined && !validGiftAmount(line.amountCents)) return []
-        if (line.note !== undefined && (productId !== 'bstll' || typeof line.note !== 'string' || line.note.length > 500)) return []
+        if (line.note !== undefined && (!isManualOrderId(productId) || typeof line.note !== 'string' || line.note.length > 500)) return []
         seen.add(productId)
         return [{ productId, ...(line.note !== undefined ? { note: line.note } : {}), quantity: Math.min(99, line.quantity), ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }]
       })
@@ -23,7 +25,7 @@ export function useCart() {
     try { localStorage.setItem('beeeda.cart.v1', JSON.stringify(value)) } catch {}
   }, { deep: true })
   const items = computed(() => lines.value.map(line => {
-    const product = catalog.value?.products.find(product => product.productId === line.productId)
+    const product = catalog.value?.products.find(product => product.productId === line.productId) || manualProductFor(line.productId)
     if (!product) return null
     try { return { ...product, priceCents: cartUnitPrice(product, line), note: line.note, quantity: line.quantity } }
     catch { return null }
@@ -34,7 +36,7 @@ export function useCart() {
   const valid = computed(() => Boolean(items.value.length && items.value.length === lines.value.length && items.value.every(item =>
     item.status === 'active' && item.available !== null && item.available !== undefined && item.quantity <= item.available)))
   function quantity(productId: string, value: number) {
-    const product = catalog.value?.products.find(product => product.productId === productId)
+    const product = catalog.value?.products.find(product => product.productId === productId) || manualProductFor(productId)
     if (!product) return
     const max = product.available ?? 99
     const amount = Math.max(0, Math.min(max, Number.isFinite(value) ? Math.trunc(value) : 0))
@@ -42,12 +44,13 @@ export function useCart() {
     lines.value = [...lines.value.filter(line => line.productId !== productId), ...(amount ? [{ ...existing, productId, quantity: amount }] : [])]
   }
   function add(productId: string, amountCents?: number, note?: string) {
-    const product = catalog.value?.products.find(product => product.productId === productId)
+    const product = catalog.value?.products.find(product => product.productId === productId) || manualProductFor(productId)
     if (!product) return
     cartUnitPrice(product, { amountCents })
-    if (note !== undefined && (productId !== 'bstll' || note.length > 500)) throw new Error('Ungültige Notiz.')
+    if (note !== undefined && (!isManualOrderId(productId) || note.length > 500)) throw new Error('Ungültige Notiz.')
     if (productId === 'bstll') {
-      lines.value = [...lines.value.filter(line => line.productId !== productId), { productId, quantity: 1, amountCents, note: note?.trim() }]
+      if (lines.value.length >= 50) throw new Error('Maximal 50 verschiedene Artikel möglich.')
+      lines.value = [...lines.value, { productId: 'bstll-' + crypto.randomUUID(), quantity: 1, amountCents, note: note?.trim() }]
       return
     }
     if (product.customAmount) {

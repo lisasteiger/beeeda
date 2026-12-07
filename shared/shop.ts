@@ -5,6 +5,7 @@ export type Product = {
   gallery: string[]; displayOrder: number; available?: number | null; soldOut?: boolean; relatedProducts?: string[]
 }
 export type CartLine = { productId: string; quantity: number; amountCents?: number; note?: string }
+export const isManualOrderId = (id: string) => id === 'bstll' || /^bstll-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)
 export function validGiftAmount(value: unknown): value is number {
   return Number.isSafeInteger(value) && Number(value) >= 100 && Number(value) <= 100000
 }
@@ -58,7 +59,7 @@ export function validateCart(input: unknown): CartLine[] {
     }
     seen.add(line.productId)
     if (line.amountCents !== undefined && !validGiftAmount(line.amountCents)) throw new Error('Ungültiger Gutscheinbetrag.')
-    if (line.note !== undefined && (line.productId !== 'bstll' || typeof line.note !== 'string' || line.note.length > 500)) throw new Error('Ungültige Notiz (maximal 500 Zeichen).')
+    if (line.note !== undefined && (!isManualOrderId(line.productId) || typeof line.note !== 'string' || line.note.length > 500)) throw new Error('Ungültige Notiz (maximal 500 Zeichen).')
     return { productId: line.productId, quantity: line.quantity, ...(line.note !== undefined ? { note: line.note.trim() } : {}), ...(line.amountCents !== undefined ? { amountCents: line.amountCents } : {}) }
   })
 }

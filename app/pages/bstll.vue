@@ -4,6 +4,7 @@ useHead({ title: 'Bestellung – Beeeda', meta: [{ name: 'robots', content: 'noi
 const amount = ref('')
 const note = ref('')
 const error = ref('')
+const added = ref(false)
 const { add, ready, refresh } = useCart()
 const cents = computed(() => Math.round(Number(amount.value.replace(',', '.')) * 100))
 const valid = computed(() => validGiftAmount(cents.value) && note.value.length <= 500)
@@ -14,7 +15,9 @@ async function order() {
   try {
     await refresh()
     add('bstll', cents.value, note.value)
-    await navigateTo('/warenkorb')
+    added.value = true
+    amount.value = ''
+    note.value = ''
   } catch { error.value = 'Die Bestellung konnte nicht hinzugefügt werden. Bitte versuche es nochmals.' }
 }
 </script>
@@ -28,6 +31,8 @@ async function order() {
       <label for="note">Notiz</label>
       <textarea id="note" v-model="note" rows="4" maxlength="500" placeholder="Was möchtest du bestellen?" />
       <p v-if="error" role="alert">{{ error }}</p>
+      <p v-if="added" role="status">Im Warenkorb. Du kannst einen weiteren Artikel hinzufügen.</p>
+      <a href="/warenkorb">Zum Warenkorb und gemeinsam bezahlen</a>
       <button :disabled="!ready || !valid" type="submit">In den Warenkorb</button>
     </form>
   </main>

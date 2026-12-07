@@ -1,4 +1,4 @@
-import { manualOrderProduct } from '#shared/manual-order'
+import { manualProductFor } from '#shared/manual-order'
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
@@ -65,7 +65,7 @@ export async function synchronizeContentInventory(event: H3Event, products: Prod
 export async function priceCart(event: H3Event, input: unknown) {
   let lines
   try { lines = validateCart(input) } catch (error) { throw createError({ statusCode: 400, message: (error as Error).message }) }
-  const products = [...await productList(event), manualOrderProduct, ...shirtProducts().filter(product => lines.some(line => line.productId === product.productId))]
+  const products = [...await productList(event), ...lines.flatMap(line => { const product = manualProductFor(line.productId); return product ? [product] : [] }), ...shirtProducts().filter(product => lines.some(line => line.productId === product.productId))]
   await synchronizeContentInventory(event, products)
   const items = lines.map(line => {
     const product = products.find(product => product.productId === line.productId && product.status === 'active')
@@ -73,7 +73,7 @@ export async function priceCart(event: H3Event, input: unknown) {
     let priceCents
     try { priceCents = cartUnitPrice(product, line) }
     catch (error) { throw createError({ statusCode: 400, message: (error as Error).message }) }
-    return { productId: product.productId, quantity: line.quantity, name: product.productId === 'bstll' && line.note ? `${product.name} · ${line.note}` : product.name, ...(line.note ? { note: line.note } : {}), priceCents, shippingClass: product.shippingClass, ...(product.customAmount ? { customAmount: true } : {}) }
+    return { productId: product.productId, quantity: line.quantity, name: product.shippingClass === 'free' && line.note ? `${product.name} · ${line.note}` : product.name, ...(line.note ? { note: line.note } : {}), priceCents, shippingClass: product.shippingClass, ...(product.customAmount ? { customAmount: true } : {}) }
   })
   return { items, shipping: shippingCents(items) }
 }
