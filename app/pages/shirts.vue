@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { money } from '#shared/shop'
-import { shirtMotifs, shirtSets, shirtGroups, shirtDeliveries, shirtVariantId, shirtOrdersEnabled } from '#shared/shirts'
+import { shirtMotifs, shirtSets, shirtGroups, shirtVariantId, shirtOrdersEnabled } from '#shared/shirts'
 useHead({ title: 'Shirts zusammenstellen – Beeeda' })
 const { add, refresh, ready, lines, catalog } = useCart()
 const step = ref(0)
 const mode = ref<'set' | 'single'>('set')
 const selectedSet = ref('')
-const delivery = ref('')
+const delivery = 'after'
 const busy = ref(false)
 const message = ref('')
 const confirmed = ref(false)
@@ -27,7 +27,6 @@ const canContinue = computed(() => {
   if (step.value === 1) return choices.value.length > 0
   if (step.value === 3) return choices.value.every(c => c.colour && groupFor(c).colours.some(colour => colour.id === c.colour))
   if (step.value === 2) return choices.value.every(c => c.size !== '' && groupFor(c).sizes[Number(c.size)] !== undefined)
-  if (step.value === 4) return Boolean(delivery.value)
   return true
 })
 function addMotif(id: string) {
@@ -70,7 +69,7 @@ async function putInCart() {
   busy.value = true
   try {
     await refresh()
-    const ids = choices.value.map(c => shirtVariantId(c.motif, c.group, c.colour, Number(c.size), delivery.value))
+    const ids = choices.value.map(c => shirtVariantId(c.motif, c.group, c.colour, Number(c.size), delivery))
     const counts = new Map<string, number>()
     ids.forEach(id => counts.set(id, (counts.get(id) || 0) + 1))
     if (new Set([...lines.value.map(line => line.productId), ...ids]).size > 50) throw new Error('Dein Warenkorb kann höchstens 50 verschiedene Artikel enthalten.')
@@ -141,18 +140,13 @@ async function putInCart() {
         </template>
       </section>
     </div>
-    <div v-else-if="step === 4" class="shirt-delivery">
-      <label v-for="option in shirtDeliveries.filter(option => option.id !== 'before')" :key="option.id" class="shirt-option" :class="{ selected: delivery === option.id }"><input v-model="delivery" type="radio" name="delivery" :value="option.id" />{{ option.name }}</label>
-      <p v-if="!shirtOrdersEnabled">Die Liefertermine werden vor der Bestellfreigabe bestätigt.</p>
-    </div>
     <template v-else-if="step === 5">
-      <p>{{ shirtDeliveries.find(d => d.id === delivery)?.name }}</p>
       <ul class="shirt-review"><li v-for="choice in choices" :key="choice.uid"><img :src="motifFor(choice).image" :alt="motifFor(choice).name" /><div><strong>{{ choice.group === 'pullover' ? 'Hoodie · ' : '' }}{{ motifFor(choice).name }} · {{ motifFor(choice).audience }}</strong><p>{{ groupFor(choice).colours.find(c => c.id === choice.colour)?.name }} · {{ groupFor(choice).sizes[Number(choice.size)] }}</p><button class="shirt-remove" :aria-label="motifFor(choice).name + ' entfernen'" @click="removeChoice(choice.uid)">Entfernen</button></div><span>{{ money(priceFor(choice)) }}</span></li></ul>
       <p class="shirt-total">{{ money(total) }} <small>zzgl. CHF 7.50 Versand</small></p>
     </template>
     <div v-else class="shirt-done"><p>Deine {{ choices.length }} Shirts liegen im Warenkorb.</p><p>Möchtest du noch weiterstöbern?</p><a class="shirt-primary" href="/warenkorb">Zum Warenkorb</a><a href="/">Weiterstöbern</a></div>
     <p v-if="message" role="alert">{{ message }}</p>
-    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step--">Zurück</button><span v-if="step < 5">{{ choices.length }} Artikel · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step++">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
+    <nav v-if="step > 0 && step < 6" class="shirt-actions" :class="{ 'checkout-actions': step === 5 }" aria-label="Bestellschritte"><button class="shirt-primary" :disabled="busy" @click="step -= step === 5 ? 2 : 1">Zurück</button><span v-if="step < 5">{{ choices.length }} Artikel · {{ money(total) }}</span><button v-if="step < 5" class="shirt-primary" :disabled="!canContinue" @click="step += step === 3 ? 2 : 1">Weiter</button><button v-else class="shirt-cart-button" :disabled="busy || !ready" :aria-busy="busy" @click="putInCart">{{ busy ? 'Wird hinzugefügt …' : 'In den Warenkorb' }}</button></nav>
   </main>
   <div v-if="confirmed" class="purchase-overlay" role="status"><img :src="'/assets/' + confirmationImage + '.svg'" :class="{ 'white-artwork': confirmationImage === 'yuhu' }" alt="Deine Shirts sind jetzt im Warenkorb." /></div>
 </template>
