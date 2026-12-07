@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
 import vm from 'node:vm'
-import { isProductId, validateCart, money, shippingCents, cartUnitPrice, validGiftAmount } from '../shared/shop.ts'
+import { isProductId, validateCart, money, shippingCents, cartUnitPrice, validGiftAmount, isManualOrderId } from '../shared/shop.ts'
+
+import { manualProductFor } from '../shared/manual-order.ts'
 
 const directory = new URL('../content/products/', import.meta.url)
 const products = readdirSync(directory).filter(file => file.endsWith('.json'))
@@ -28,11 +30,11 @@ test('all existing product IDs pass checkout validation without being renamed', 
 
 test('stored products with spaces and umlauts survive cart restoration', () => {
   const source = stripTypeScriptTypes(readFileSync(new URL('../app/composables/useCart.ts', import.meta.url), 'utf8'))
-    .replace(/^import .*\n/m, '').replace('export function', 'function').replace('import.meta.client', 'false')
+    .replace(/^import .*\n/gm, '').replace('export function', 'function').replace('import.meta.client', 'false')
   const states = new Map(), mounted = []
   const saved = products.filter(product => product.status === 'active').map(product => ({ productId: product.productId, quantity: 1, ...(product.customAmount ? { amountCents: 7525 } : {}) }))
   const context = vm.createContext({
-    isProductId, money, shippingCents, cartUnitPrice, validGiftAmount,
+    manualProductFor, isManualOrderId, isProductId, money, shippingCents, cartUnitPrice, validGiftAmount,
     useState: (key, initial) => { if (!states.has(key)) states.set(key, { value: initial() }); return states.get(key) },
     useAsyncData: () => ({ data: { value: { products, checkoutReady: false } }, refresh() {} }),
     computed: fn => ({ get value() { return fn() } }),

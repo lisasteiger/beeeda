@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { money } from '#shared/shop'
-import { shirtMotifs, shirtSets, shirtGroups, shirtDeliveries, shirtVariantId, shirtOrdersEnabled, christmasOrderDeadline } from '#shared/shirts'
+import { shirtMotifs, shirtSets, shirtGroups, shirtDeliveries, shirtVariantId, shirtOrdersEnabled } from '#shared/shirts'
 useHead({ title: 'Shirts zusammenstellen – Beeeda' })
 const { add, refresh, ready, lines, catalog } = useCart()
 const step = ref(0)
@@ -142,9 +142,8 @@ async function putInCart() {
       </section>
     </div>
     <div v-else-if="step === 4" class="shirt-delivery">
-      <label v-for="option in shirtDeliveries" :key="option.id" class="shirt-option" :class="{ selected: delivery === option.id }"><input v-model="delivery" type="radio" name="delivery" :value="option.id" />{{ option.name }}</label>
+      <label v-for="option in shirtDeliveries.filter(option => option.id !== 'before')" :key="option.id" class="shirt-option" :class="{ selected: delivery === option.id }"><input v-model="delivery" type="radio" name="delivery" :value="option.id" />{{ option.name }}</label>
       <p v-if="!shirtOrdersEnabled">Die Liefertermine werden vor der Bestellfreigabe bestätigt.</p>
-      <p v-else-if="christmasOrderDeadline">Für eine Lieferung vor Weihnachten bestelle bitte bis {{ christmasOrderDeadline }}.</p>
     </div>
     <template v-else-if="step === 5">
       <p>{{ shirtDeliveries.find(d => d.id === delivery)?.name }}</p>
