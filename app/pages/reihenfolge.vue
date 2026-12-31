@@ -4,17 +4,19 @@ type Entry = { productId: string; name: string; status: string; cover: string; h
 const { data, refresh, error: loadError } = await useFetch<Entry[]>('/api/local/reihenfolge', { server: false })
 const products = ref<Entry[]>([])
 const originals = ref<Entry[]>([])
+const saving = ref(false)
+const changed = computed(() => JSON.stringify(products.value) !== JSON.stringify(originals.value))
 function reset() {
   products.value = structuredClone(toRaw(data.value || []))
   originals.value = structuredClone(toRaw(data.value || []))
 }
-watch(data, reset, { immediate: true })
+watch(data, () => {
+  if (!changed.value && !saving.value) reset()
+}, { immediate: true })
 const selected = ref('')
 const current = computed(() => products.value.find(product => product.productId === selected.value))
 const images = computed(() => current.value ? [current.value.hero, ...current.value.gallery] : [])
 const message = ref('')
-const saving = ref(false)
-const changed = computed(() => JSON.stringify(products.value) !== JSON.stringify(originals.value))
 function move<T>(items: T[], index: number, direction: number) {
   const target = index + direction
   if (target < 0 || target >= items.length) return
@@ -72,7 +74,7 @@ useHead({ title: 'Reihenfolge – Beeeda' })
         <p v-if="!current">Links ein Produkt anklicken, um seine Bilder zu sortieren.</p>
         <p v-else>Das oberste Bild ist das Hauptbild der Produktseite. Das Carousel-Bild bleibt unverändert.</p>
         <ol>
-          <li v-for="(image, index) in images" :key="index">
+          <li v-for="(image, index) in images" :key="image">
             <img :src="image" :alt="'Bild ' + (index + 1)" />
             <span>{{ index === 0 ? 'Hauptbild' : 'Bild ' + (index + 1) }}</span>
             <button :disabled="index === 0 || saving" :aria-label="'Bild ' + (index + 1) + ' nach oben'" @click="moveImage(index, -1)">↑</button>
