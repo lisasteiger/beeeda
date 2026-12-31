@@ -32,7 +32,9 @@ function settleText() {
 }
 const returning = ref(useRoute().query.back !== undefined)
 useHead(() => ({ htmlAttrs: { class: returning.value ? 'home-page returning-from-subsite' : 'home-page' } }))
-const products = computed(() => orderedProducts(contentProducts.value || []).filter(product => product.status !== 'draft'))
+const products = computed(() => orderedProducts(contentProducts.value || []).filter(product =>
+  product.status === 'active' && !catalog.value?.products.find(item => item.productId === product.productId)?.soldOut
+))
 const slides = computed(() => products.value.map(product => {
   const sold = product.status === 'archived' || Boolean(catalog.value?.products.find(item => item.productId === product.productId)?.soldOut)
   return { id: product.productId, cover: product.cover, name: product.name, size: product.size || '', href: sold ? undefined : '/produkte/' + encodeURIComponent(product.productId), sold, reduced: Boolean(product.reduced) }
