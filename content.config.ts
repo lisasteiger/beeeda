@@ -9,7 +9,7 @@ export default defineContentConfig({
         productId: z.string().regex(productIdPattern).editor({ label: 'Produkt-ID (nach erster Bestellung nicht ändern)' }),
         name: z.string().min(1).editor({ label: 'Name' }),
         displayOrder: z.number().multipleOf(1).default(0).describe('Mit Pfeilen sortieren: http://localhost:8001/reihenfolge – diese Zahl wird dort automatisch gesetzt.').editor({ label: 'Reihenfolge' }),
-        size: z.string().default('').editor({ label: 'Grösse auf der Startseite (z. B. 6–9 M oder S)' }),
+        size: z.string().default('').editor({ label: 'Grösse auf der Startseite (Zeilenumbruch mit \\n, z. B. Kids\\n6–9 M)' }),
         status: z.enum(['draft', 'active', 'archived']).default('draft').editor({ label: 'Entwurf / im Shop / verkauft (archived)' }),
         reduced: z.boolean().default(false).describe('Zeigt nur die Markierung „reduziert“ im Carousel. Preis und Kaufmöglichkeit bleiben unverändert.').editor({ label: 'Reduziert' }),
         priceCents: z.number().multipleOf(1).min(0).editor({ label: 'Preis in Rappen (4960 = CHF 49.60)' }),
