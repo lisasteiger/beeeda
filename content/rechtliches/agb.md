@@ -1,6 +1,6 @@
 # Allgemeine Geschäftsbedingungen von Beeeda
 
-**Entwurf vom 4. November 2026.**
+**Stand: 4. November 2026.**
 
 ## 1. Anbieterin und Geltungsbereich
 
