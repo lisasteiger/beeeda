@@ -24,7 +24,8 @@
   "reduced": false,
   "size": "Erwachsene M",
   "status": "active",
-  "stockDisplay": "Einzelstück",
+  "stockDisplay": "Anzahl",
   "stockQuantity": 1,
-  "thumbnail": "/assets/Beeeda-weisse-balaclava-erwachsene-02.webp"
+  "thumbnail": "/assets/Beeeda-weisse-balaclava-erwachsene-02.webp",
+  "measurements": "Höhe: 30cm | Breite:20cm"
 }

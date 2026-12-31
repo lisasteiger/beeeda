@@ -52,7 +52,7 @@ function buy() {
     <section class="gallery product-gallery" :aria-label="'Bild von ' + product.name"><div class="gallery-image"><img class="gallery-slide" :src="product.hero || product.cover" :alt="product.name + ', Gesamtansicht'" /></div></section>
     <section ref="detail" class="detail-content">
       <h1 v-if="product.productId !== 'Gutschein'">{{ product.name }}</h1>
-      <p v-if="!product.customAmount" class="status">{{ product.status === 'archived' || stock?.soldOut ? 'Verkauft' : product.customAmount ? 'Betrag frei wählbar' : money(product.priceCents) }}<template v-if="product.makingMethod"><br /><span>{{ product.makingMethod }}</span></template><template v-if="stock?.available != null"><br /><span>{{ product.stockDisplay === 'Einzelstück' ? 'Einzelstück' : `Noch ${stock.available} Stück verfügbar` }}</span></template></p>
+      <p v-if="!product.customAmount" class="status">{{ product.status === 'archived' || stock?.soldOut ? 'Verkauft' : product.customAmount ? 'Betrag frei wählbar' : money(product.priceCents) }}<template v-if="product.makingMethod"><br /><span>{{ product.makingMethod }}</span></template><template v-if="stock?.available != null && product.stockDisplay !== 'Keine Angabe'"><br /><span>{{ product.stockDisplay === 'Einzelstück' ? 'Einzelstück' : `Noch ${stock.available} Stück verfügbar` }}</span></template></p>
       <p class="description-text">{{ product.description }}</p>
       <details v-if="product.customAmount" class="product-info disclosure">
         <summary><span class="info-closed">+ Preise</span><span class="info-open">- Preise</span></summary>
