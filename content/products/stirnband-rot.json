@@ -3,7 +3,7 @@
   "care": "für kalte Tage",
   "cover": "/assets/Beeeda-Stirnband-rot-07.webp",
   "customAmount": false,
-  "description": "Das Stirnband aus Merino und Mohair sitzt angenehm am Kopf. Durch die grosszügige Breite, bedeckt es die Ohren und wärmt breitflächig.",
+  "description": "Das Stirnband aus Merino und Mohair liegt angenehm am Kopf an. Dank seiner grosszügigen Breite bedeckt es die Ohren und hält sie wohlig warm.",
   "displayOrder": 0,
   "gallery": [
     "/assets/Beeeda-Stirnband-rot-01.webp",
@@ -22,12 +22,12 @@
   "materials": "1. 70 % Mohair (Kid)  20 % Schurwolle (Merino superfein)  10 % Polyamid | 2. 100% Merino",
   "measurements": "Höhe: 9cm | Breite: 20cm",
   "name": "Stirnband Rot",
-  "priceCents": 4900,
+  "priceCents": 4500,
   "pricingInfo": "",
   "productId": "Stirnband Rot",
   "reduced": false,
   "size": "Erwachsen M",
-  "status": "draft",
+  "status": "active",
   "stockDisplay": "Keine Angabe",
   "thumbnail": "/assets/Beeeda-Stirnband-rot-08.webp"
 }
